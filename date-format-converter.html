@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Date, Time and Number Format Converter Online | DataFormatHub</title>
+<meta name="description" content="Free online converter for date formats, 12-hour and 24-hour times, time zones, number separators and currency symbols. Paste your list, copy the result. Runs in your browser.">
+<link rel="canonical" href="https://dataformathub.github.io/date-format-converter.html">
+<style>
+  :root {
+    --sheet: #F4F6FA;
+    --grid: #E7EBF2;
+    --ink: #172033;
+    --slate: #55627A;
+    --accent: #2F44D4;
+    --mark: #FFE28A;
+    --paper: #FFFFFF;
+    --line: #CBD3E1;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background-color: var(--sheet);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    font: 1rem/1.6 var(--sans);
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px 48px; }
+  .site { padding: 20px 0 8px; font-weight: 700; }
+  .site a { color: var(--ink); text-decoration: none; }
+  .site a:hover { text-decoration: underline; }
+
+  /* The one memorable element: the headline and its removed copy */
+  .hero { padding: 28px 0 24px; }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(2.1rem, 8vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 .line { display: block; }
+  .hero h1 .ghost {
+    display: inline-block;
+    margin-top: 6px;
+    background: var(--mark);
+    color: var(--slate);
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--ink);
+  }
+  .hero p { margin: 18px 0 0; max-width: 56ch; color: var(--slate); font-size: 1.1rem; }
+
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--ink);
+    border-radius: 6px;
+    padding: 20px 18px;
+    margin-bottom: 20px;
+  }
+  .panel h2 { margin: 0 0 10px; font-family: var(--serif); font-size: 1.5rem; line-height: 1.2; }
+  .panel h3 { margin: 22px 0 6px; font-size: 1.05rem; }
+
+  label.field { display: block; font-weight: 600; margin-bottom: 6px; }
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 190px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #FCFDFE;
+    color: var(--ink);
+    font: 0.9rem/1.5 var(--mono);
+    white-space: pre;
+    overflow: auto;
+    resize: vertical;
+  }
+  textarea[readonly] { background: #F4F6FA; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .btn {
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 6px;
+    border: 1px solid var(--ink);
+    font: 600 1rem var(--sans);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-main { background: var(--ink); color: #fff; }
+  .btn-main:hover { background: #26324d; }
+  .btn-quiet { background: var(--paper); color: var(--ink); border-color: var(--line); }
+  .btn-quiet:hover { border-color: var(--ink); }
+  input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  input[type="file"]:focus-visible + label.btn { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  fieldset { margin: 16px 0 0; padding: 0; border: 0; }
+  legend { padding: 0; font-weight: 600; }
+  .opt { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+  .opt input { width: 20px; height: 20px; accent-color: var(--ink); }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  #status { margin: 14px 0 0; font-weight: 600; min-height: 1.6em; }
+  #status.error { color: #A12A1B; }
+
+  .stats { margin: 0 0 14px; font-size: 1.15rem; font-weight: 700; }
+  .stats span { background: var(--mark); padding: 1px 6px; border-radius: 3px; }
+
+  .changes { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; max-height: 340px; overflow: auto; }
+  .changes li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--grid); font: 0.88rem/1.5 var(--mono); }
+  .changes li:last-child { border-bottom: 0; }
+  .changes .n { color: var(--slate); text-align: right; }
+  .changes .t { overflow-wrap: anywhere; }
+  .changes li.dup { background: var(--mark); }
+  .changes li.dup .txt { text-decoration: line-through; text-decoration-color: var(--ink); }
+  .changes .tag { display: block; font: 0.8rem var(--sans); color: var(--ink); font-weight: 600; }
+  .changes li.empty { color: var(--slate); }
+  .note { color: var(--slate); font-size: 0.92rem; margin: 8px 0 0; }
+
+  .help { border-left: 4px solid var(--accent); }
+  .help p { margin: 0 0 14px; }
+
+  ol.steps { margin: 0; padding-left: 1.3rem; }
+  ol.steps li { margin-bottom: 6px; }
+  details { border-top: 1px solid var(--grid); padding: 12px 0; }
+  details:last-of-type { border-bottom: 1px solid var(--grid); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--slate); max-width: 62ch; }
+  .foot { color: var(--slate); font-size: 0.92rem; padding-top: 4px; }
+
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+  select {
+    display: block; width: 100%; max-width: 360px; min-height: 46px; margin-top: 6px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 6px; background: #FCFDFE; color: var(--ink); font: 1rem var(--sans);
+  }
+  .changes li.pair { display: block; padding: 8px 10px; }
+  .changes .pair .rowno { color: var(--slate); font-size: 0.8rem; font-family: var(--sans); }
+  .changes .before { background: var(--mark); padding: 2px 6px; border-radius: 3px; text-decoration: line-through; text-decoration-color: var(--ink); overflow-wrap: anywhere; display: block; margin: 4px 0; }
+  .changes .after { background: #DCFCE7; color: #14532D; padding: 2px 6px; border-radius: 3px; overflow-wrap: anywhere; display: block; }
+  .links a { color: var(--accent); font-weight: 600; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 4px; }
+  .tools a { color: var(--ink); font-weight: 600; text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; }
+  .tools a:hover { border-bottom-color: var(--line); }
+  .tools a[aria-current="page"] { border-bottom-color: var(--ink); }
+
+  .changes li.pair.fail .before { background: #FEE2E2; color: #991B1B; text-decoration: none; }
+  .changes .why { display: block; margin-top: 4px; font: 0.82rem var(--sans); color: var(--ink); font-weight: 600; }
+  .changes .why.bad { color: #991B1B; }
+  .hero h1 { font-size: clamp(1.9rem, 7vw, 3rem); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .tabs button { min-height: 46px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 600 1rem var(--sans); cursor: pointer; }
+  .tabs button:hover { border-color: var(--ink); }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .zonebox { margin-top: 10px; padding: 12px; border: 1px solid var(--grid); border-radius: 6px; background: #FCFDFE; }
+  .zonebox label.field { margin-top: 10px; }
+  .zonebox label.field:first-child { margin-top: 0; }
+  input[type="date"] { display: block; width: 100%; max-width: 360px; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: #FCFDFE; color: var(--ink); font: 1rem var(--sans); }
+  .status { margin: 14px 0 0; font-weight: 600; min-height: 1.6em; }
+  .status.error { color: #A12A1B; }
+  code { font-family: var(--mono); background: #EEF1F7; padding: 1px 5px; border-radius: 3px; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site"><a href="index.html">DataFormatHub</a></header>
+  <nav class="tools" aria-label="Tools"><a href="index.html">Home</a><a href="json-to-csv.html">JSON to CSV</a><a href="csv-to-json.html">CSV to JSON</a><a href="remove-duplicates.html">Remove Duplicates</a><a href="trim-spaces-change-case.html">Fix Spaces &amp; Case</a><a href="date-format-converter.html" aria-current="page">Format Converter</a></nav>
+
+  <section class="hero">
+    <h1>
+      <span class="line">Fix dates, times and numbers</span>
+      <span class="ghost" aria-hidden="true">12/5/24··5.30pm··1.234,5</span>
+    </h1>
+    <p>Paste a list from Excel or Google Sheets. Change every date, time or number to one clean format in one click.</p>
+  </section>
+
+  <main>
+    <div class="tabs" role="tablist" aria-label="Choose a converter">
+      <button type="button" role="tab" id="tab-d" aria-controls="pane-d" aria-selected="true">Dates</button>
+      <button type="button" role="tab" id="tab-t" aria-controls="pane-t" aria-selected="false" tabindex="-1">Times</button>
+      <button type="button" role="tab" id="tab-n" aria-controls="pane-n" aria-selected="false" tabindex="-1">Numbers &amp; currency</button>
+    </div>
+
+    <!-- ============ DATES ============ -->
+    <div id="pane-d" role="tabpanel" aria-labelledby="tab-d">
+      <section class="panel" aria-labelledby="d-title">
+        <h2 id="d-title">Your dates</h2>
+        <label class="field" for="d-input">Paste your dates here, one date per line</label>
+        <textarea id="d-input" wrap="off" spellcheck="false" autocomplete="off" placeholder="12/5/24&#10;5th Dec 2024&#10;2024.12.06"></textarea>
+        <div class="row">
+          <button type="button" class="btn btn-quiet" id="d-sample">Load sample</button>
+          <input type="file" id="d-file" accept=".csv,.tsv,.txt,text/csv,text/plain">
+          <label for="d-file" class="btn btn-quiet">Upload CSV or TXT file</label>
+          <button type="button" class="btn btn-quiet" id="d-clear">Clear</button>
+        </div>
+        <fieldset>
+          <legend><label for="d-order">How are dates like 03/04/2024 written in your list?</label></legend>
+          <select id="d-order">
+            <option value="dmy">Day first, like 31/12/2024</option>
+            <option value="mdy">Month first, like 12/31/2024</option>
+          </select>
+        </fieldset>
+        <fieldset>
+          <legend><label for="d-out">Change them to</label></legend>
+          <select id="d-out"></select>
+        </fieldset>
+        <fieldset id="d-langbox" hidden>
+          <legend><label for="d-lang">Write the month names in</label></legend>
+          <select id="d-lang">
+            <option value="en">English</option>
+            <option value="gu">Gujarati (ગુજરાતી)</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="es">Spanish (Español)</option>
+            <option value="fr">French (Français)</option>
+            <option value="de">German (Deutsch)</option>
+            <option value="pt">Portuguese (Português)</option>
+            <option value="it">Italian (Italiano)</option>
+          </select>
+        </fieldset>
+        <div class="row"><button type="button" class="btn btn-main" id="d-run">Change date format</button></div>
+        <p class="status" id="d-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="d-result" hidden aria-labelledby="d-rtitle">
+        <h2 id="d-rtitle">Your new dates</h2>
+        <p class="stats" id="d-stats"></p>
+        <p class="note" id="d-warn" hidden></p>
+        <label class="field" for="d-output">New dates</label>
+        <textarea id="d-output" wrap="off" readonly spellcheck="false"></textarea>
+        <div class="row">
+          <button type="button" class="btn btn-main" id="d-copy">Copy result</button>
+          <button type="button" class="btn btn-quiet" id="d-download">Download file</button>
+        </div>
+        <h3>What changed</h3>
+        <p class="note">Yellow is the old line, green is the new line. Red lines were not dates, so they were left as they are. Lines that were already correct are not shown.</p>
+        <ul class="changes" id="d-changes"></ul>
+        <p class="note" id="d-changesNote" hidden></p>
+      </section>
+    </div>
+
+    <!-- ============ TIMES ============ -->
+    <div id="pane-t" role="tabpanel" aria-labelledby="tab-t" hidden>
+      <section class="panel" aria-labelledby="t-title">
+        <h2 id="t-title">Your times</h2>
+        <label class="field" for="t-input">Paste your times here, one time per line</label>
+        <textarea id="t-input" wrap="off" spellcheck="false" autocomplete="off" placeholder="5:30 PM&#10;17.45&#10;9am"></textarea>
+        <div class="row">
+          <button type="button" class="btn btn-quiet" id="t-sample">Load sample</button>
+          <input type="file" id="t-file" accept=".csv,.tsv,.txt,text/csv,text/plain">
+          <label for="t-file" class="btn btn-quiet">Upload CSV or TXT file</label>
+          <button type="button" class="btn btn-quiet" id="t-clear">Clear</button>
+        </div>
+        <fieldset>
+          <legend><label for="t-out">Change them to</label></legend>
+          <select id="t-out"></select>
+        </fieldset>
+        <fieldset>
+          <label class="opt"><input type="checkbox" id="t-zone"> Also move the times to another time zone</label>
+          <div class="zonebox" id="t-zonebox" hidden>
+            <label class="field" for="t-date">Date of these times (needed for daylight saving)</label>
+            <input type="date" id="t-date">
+            <label class="field" for="t-from">From</label>
+            <select id="t-from"></select>
+            <label class="field" for="t-to">To</label>
+            <select id="t-to"></select>
+          </div>
+        </fieldset>
+        <div class="row"><button type="button" class="btn btn-main" id="t-run">Change time format</button></div>
+        <p class="status" id="t-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="t-result" hidden aria-labelledby="t-rtitle">
+        <h2 id="t-rtitle">Your new times</h2>
+        <p class="stats" id="t-stats"></p>
+        <p class="note" id="t-warn" hidden></p>
+        <label class="field" for="t-output">New times</label>
+        <textarea id="t-output" wrap="off" readonly spellcheck="false"></textarea>
+        <div class="row">
+          <button type="button" class="btn btn-main" id="t-copy">Copy result</button>
+          <button type="button" class="btn btn-quiet" id="t-download">Download file</button>
+        </div>
+        <h3>What changed</h3>
+        <p class="note">Yellow is the old line, green is the new line. Red lines were not times, so they were left as they are. Lines that were already correct are not shown.</p>
+        <ul class="changes" id="t-changes"></ul>
+        <p class="note" id="t-changesNote" hidden></p>
+      </section>
+    </div>
+
+    <!-- ============ NUMBERS ============ -->
+    <div id="pane-n" role="tabpanel" aria-labelledby="tab-n" hidden>
+      <section class="panel" aria-labelledby="n-title">
+        <h2 id="n-title">Your numbers</h2>
+        <label class="field" for="n-input">Paste your numbers or amounts here, one per line</label>
+        <textarea id="n-input" wrap="off" spellcheck="false" autocomplete="off" placeholder="1,234.56&#10;$12,34,567.89&#10;(2,500.00)"></textarea>
+        <div class="row">
+          <button type="button" class="btn btn-quiet" id="n-sample">Load sample</button>
+          <input type="file" id="n-file" accept=".csv,.tsv,.txt,text/csv,text/plain">
+          <label for="n-file" class="btn btn-quiet">Upload CSV or TXT file</label>
+          <button type="button" class="btn btn-quiet" id="n-clear">Clear</button>
+        </div>
+        <fieldset>
+          <legend><label for="n-in">How are the numbers in your list written?</label></legend>
+          <select id="n-in">
+            <option value="dot">Dot is the decimal point, like 1,234.56</option>
+            <option value="comma">Comma is the decimal point, like 1.234,56</option>
+          </select>
+        </fieldset>
+        <fieldset>
+          <legend><label for="n-out">Change them to</label></legend>
+          <select id="n-out"></select>
+        </fieldset>
+        <fieldset>
+          <legend><label for="n-dec">Decimal places</label></legend>
+          <select id="n-dec">
+            <option value="keep">Keep as they are</option>
+            <option value="0">0 (round to a whole number)</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </fieldset>
+        <fieldset>
+          <legend><label for="n-sym">Currency symbol (only changes how it is written)</label></legend>
+          <select id="n-sym">
+            <option value="">None</option>
+            <option value="$">$ (dollar)</option>
+            <option value="€">€ (euro)</option>
+            <option value="£">£ (pound)</option>
+            <option value="₹">₹ (rupee)</option>
+            <option value="¥">¥ (yen or yuan)</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="INR">INR</option>
+            <option value="JPY">JPY</option>
+          </select>
+          <label class="field" for="n-pos" style="margin-top:10px">Symbol position</label>
+          <select id="n-pos">
+            <option value="before">Before the number ($1,234.56)</option>
+            <option value="after">After the number (1.234,56 €)</option>
+          </select>
+        </fieldset>
+        <div class="row"><button type="button" class="btn btn-main" id="n-run">Change number format</button></div>
+        <p class="status" id="n-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="n-result" hidden aria-labelledby="n-rtitle">
+        <h2 id="n-rtitle">Your new numbers</h2>
+        <p class="stats" id="n-stats"></p>
+        <p class="note" id="n-warn" hidden></p>
+        <label class="field" for="n-output">New numbers</label>
+        <textarea id="n-output" wrap="off" readonly spellcheck="false"></textarea>
+        <div class="row">
+          <button type="button" class="btn btn-main" id="n-copy">Copy result</button>
+          <button type="button" class="btn btn-quiet" id="n-download">Download file</button>
+        </div>
+        <h3>What changed</h3>
+        <p class="note">Yellow is the old line, green is the new line. Red lines were not numbers, so they were left as they are. This tool changes how a number is written. It does not convert money between currencies.</p>
+        <ul class="changes" id="n-changes"></ul>
+        <p class="note" id="n-changesNote" hidden></p>
+      </section>
+    </div>
+
+    <section class="panel help" id="help" hidden aria-labelledby="help-title">
+      <h2 id="help-title">Big or messy file?</h2>
+      <p>I clean Excel and Google Sheets data on Fiverr: duplicates, extra spaces, capital letters and date formats.</p>
+      <a class="btn btn-main" id="gigLink" href="#" target="_blank" rel="noopener">View my Fiverr gig</a>
+    </section>
+
+    <!-- ============ GUIDE ============ -->
+    <section class="panel" aria-labelledby="how-title">
+      <h2 id="how-title">How to use this converter</h2>
+      <ol class="steps">
+        <li>Choose Dates, Times or Numbers &amp; currency.</li>
+        <li>Copy the column from Excel or Google Sheets and paste it in the box, one value per line. You can also upload a CSV or TXT file.</li>
+        <li>Choose the new format. For dates and numbers, also say how your list is written now.</li>
+        <li>Click the button, check the "What changed" list, then copy the result or download it.</li>
+      </ol>
+    </section>
+
+    <section class="panel" aria-labelledby="who-title">
+      <h2 id="who-title">Who is it for?</h2>
+      <ul>
+        <li><strong>Accountants and bookkeepers</strong> who combine invoices and statements from clients in different countries, where dates and amounts are written in different ways.</li>
+        <li><strong>Online sellers</strong> who import orders or product lists from marketplaces and need one date and price format.</li>
+        <li><strong>Developers and QA engineers</strong> who prepare CSV test data and need dates in the year-month-day format.</li>
+        <li><strong>Students and researchers</strong> who clean survey or lab data before they analyse it.</li>
+        <li><strong>Remote teams and event organisers</strong> who write meeting times for people in other time zones.</li>
+        <li><strong>Anyone with a spreadsheet</strong> that mixes formats because several people filled it in.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="g-dates">
+      <h2 id="g-dates">Guide: dates</h2>
+      <p>Dates are written in different orders around the world. A date like 03/04/2024 means 3 April in most of Europe, India and Australia, but March 4 in the United States. No program can tell which one you meant, so this tool asks you.</p>
+      <p>The year-month-day order, like 2024-12-05, is the safest format for data files. It cannot be mixed up with the other two orders, and when you sort it as text it also sorts in date order.</p>
+      <h3>Change a date format in Excel</h3>
+      <ol class="steps">
+        <li>Select the cells.</li>
+        <li>Press Ctrl+1 (Command+1 on a Mac) to open Format Cells.</li>
+        <li>On the Number tab, choose Date and pick a style. Or choose Custom and type a code such as <code>yyyy-mm-dd</code>.</li>
+      </ol>
+      <p>In a custom code, yyyy is the year, mm is the month number, dd is the day and mmm is the short month name. Date styles marked with an asterisk (*) change when you change your computer's regional settings. Styles without an asterisk do not.</p>
+      <p>Custom formats only change how real dates are shown. If your dates are text, nothing will change. Select the column, choose Data &rarr; Text to Columns, pick Delimited, clear all the delimiters, and in the last step choose Date and the order your data uses (MDY, DMY or YMD). Or paste the dates into this converter.</p>
+      <h3>Change a date format in Google Sheets</h3>
+      <p>Select the cells and click Format &rarr; Number &rarr; Date, or Custom date and time. Dates that stay on the left side of the cell are usually text, and formatting will not change them. Paste them into this converter instead.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="g-times">
+      <h2 id="g-times">Guide: times and time zones</h2>
+      <p>The 12-hour clock uses AM and PM. The 24-hour clock runs from 00:00 to 23:59. 12:00 AM is midnight and 12:00 PM is noon. When a time has no AM or PM, this tool reads it as a 24-hour time.</p>
+      <p>In an Excel custom format, <code>h:mm AM/PM</code> shows a time like 4:36 PM. Be careful with the letter m. Right after h it means minutes, and in other places it means the month.</p>
+      <p>The same moment has a different clock time in each time zone, and the gap changes when clocks go forward or back. That is why the time zone option asks for a date. It uses the time zone data that is built into your browser, so daylight saving is applied for the date you choose.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="g-numbers">
+      <h2 id="g-numbers">Guide: numbers and currency</h2>
+      <p>Countries write numbers in different ways:</p>
+      <ul>
+        <li>1,234.56 in the United States, the United Kingdom, India and many other countries.</li>
+        <li>1.234,56 in Germany, Spain, Italy and Brazil.</li>
+        <li>1 234,56 in France.</li>
+        <li>1'234.56 in Switzerland.</li>
+        <li>12,34,567.89 in India, when the lakh style is used. The last three digits are grouped first, then the rest in pairs.</li>
+      </ul>
+      <p>This causes real mistakes. A value like 1,234 is one thousand two hundred thirty-four in the first style, but a little more than one in a style where the comma is the decimal point. Tell the tool how your list is written and it will warn you about values that could be read both ways.</p>
+      <p>The currency option only adds a symbol and puts it before or after the number. It does not convert money from one currency to another. Exchange rates change every day, and this page does not fetch live rates.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="limits-title">
+      <h2 id="limits-title">What this tool cannot do</h2>
+      <ul>
+        <li>It does not convert between currencies.</li>
+        <li>It reads one value per line. A line that holds a date and a time together is not read.</li>
+        <li>It does not format phone numbers, addresses or place names.</li>
+        <li>The time zone list has the most common zones, not every zone in the world.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details>
+        <summary>Which date styles can it read?</summary>
+        <p>5/12/2024, 5-12-24, 5.12.2024, 2024-12-05, 2024/12/05, 20241205, 5 Dec 2024, 5th December 2024, Dec 5, 2024 and Thursday, 5 December 2024.</p>
+      </details>
+      <details>
+        <summary>Is 03/04/2024 the 3rd of April or the 4th of March?</summary>
+        <p>Both are possible. That is why you choose "day first" or "month first". Lines that could be read both ways are marked in the "What changed" list with both readings, so you can check them.</p>
+      </details>
+      <details>
+        <summary>What happens to years with two digits?</summary>
+        <p>Years from 00 to 69 become 2000 to 2069. Years from 70 to 99 become 1970 to 1999.</p>
+      </details>
+      <details>
+        <summary>Which time styles can it read?</summary>
+        <p>5:30 PM, 5:30pm, 17:30, 17.30, 17:30:15, 5pm, 0530, 1730, noon and midnight. If there is no AM or PM, the time is read as a 24-hour time.</p>
+      </details>
+      <details>
+        <summary>Can I trust the time zone conversion on the days when clocks change?</summary>
+        <p>A time that does not exist because clocks moved forward is marked as not valid. A time that happens twice when clocks go back is not marked, so check those by hand.</p>
+      </details>
+      <details>
+        <summary>Which number styles can it read?</summary>
+        <p>Plain numbers, numbers with thousands separators, negative numbers written with a minus sign or in brackets, and numbers with a currency symbol or code such as $, €, £, ₹, USD or INR. Percentages and text are left unchanged.</p>
+      </details>
+      <details>
+        <summary>Excel changes my dates or numbers again when I paste the result back. Why?</summary>
+        <p>Excel turns pasted text that looks like a date or a number back into its own format, based on your computer's settings. To avoid this, select the column first, set its format to Text, and then paste.</p>
+      </details>
+      <details>
+        <summary>Is my data uploaded anywhere?</summary>
+        <p>No. This page works inside your browser. Your values are not sent to a server.</p>
+      </details>
+      <details>
+        <summary>How big can the file be?</summary>
+        <p>Files up to 20 MB can be loaded. Very large lists can be slow on a phone, so a computer works better for those.</p>
+      </details>
+    </section>
+
+    <p class="foot links">DataFormatHub: free online data tools. Also try <a href="remove-duplicates.html">Remove duplicate rows</a> and <a href="trim-spaces-change-case.html">Fix spaces and case</a>.</p>
+  </main>
+</div>
+
+<script>
+(function () {
+  // Your Fiverr gig link. The "Big or messy file?" box shows only when this is filled.
+  var GIG_URL = "https://www.fiverr.com/gohelmukund87/clean-and-fix-your-messy-excel-or-google-sheets-data";
+
+  var $ = function (id) { return document.getElementById(id); };
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+  if (GIG_URL) { $("gigLink").href = GIG_URL; $("help").hidden = false; }
+
+  /* ================= shared tool wiring ================= */
+  function makeTool(p, cfg) {
+    var input = $(p + "-input"), output = $(p + "-output"), statusEl = $(p + "-status");
+    var uploadedName = "";
+
+    function say(msg, isError) { statusEl.textContent = msg; statusEl.className = "status" + (isError ? " error" : ""); }
+
+    function render(res, total) {
+      var statsEl = $(p + "-stats");
+      statsEl.textContent = plural(total, "line", "lines") + " in. ";
+      var mark = el("span", null, res.changed === 0 ? "Nothing to change" : plural(res.changed, res.u1 + " changed", res.u2 + " changed"));
+      statsEl.appendChild(mark);
+      var tail = ".";
+      if (res.same) tail += " " + plural(res.same, res.u1 + " was", res.u2 + " were") + " already in this format.";
+      if (res.fail) tail += " " + plural(res.fail, "line is", "lines are") + " not " + res.notA + " and " + (res.fail === 1 ? "was" : "were") + " left as " + (res.fail === 1 ? "it is" : "they are") + ".";
+      statsEl.appendChild(document.createTextNode(tail));
+
+      var warn = $(p + "-warn");
+      if (res.warn) { warn.hidden = false; warn.textContent = res.warn; } else { warn.hidden = true; }
+
+      var list = $(p + "-changes");
+      list.textContent = "";
+      var LIMIT = 300;
+      res.changes.slice(0, LIMIT).forEach(function (c) {
+        var li = el("li", "pair" + (c.kind === "fail" ? " fail" : ""));
+        li.appendChild(el("span", "rowno", "Line " + c.n));
+        li.appendChild(el("span", "before", c.before));
+        if (c.kind === "fail") {
+          li.appendChild(el("span", "why bad", c.note || "Not " + res.notA + " I can read, left unchanged"));
+        } else {
+          li.appendChild(el("span", "after", c.after));
+          if (c.note) li.appendChild(el("span", "why", c.note));
+        }
+        list.appendChild(li);
+      });
+      if (!res.changes.length) list.appendChild(el("li", "pair", "No line needed a change."));
+      var noteEl = $(p + "-changesNote");
+      if (res.changes.length > LIMIT) {
+        noteEl.hidden = false;
+        noteEl.textContent = "Showing the first " + LIMIT + " of " + res.changes.length + " lines. The result above has everything.";
+      } else { noteEl.hidden = true; }
+    }
+
+    function run() {
+      var raw = input.value;
+      if (!raw.trim()) { say(cfg.emptyMsg, true); $(p + "-result").hidden = true; return; }
+      var lines = raw.split(/\r\n|\r|\n/);
+      if (lines.length && lines[lines.length - 1] === "") lines.pop();
+      var res = cfg.process(lines);
+      if (res.error) { say(res.error, true); $(p + "-result").hidden = true; return; }
+      output.value = res.out.join("\n");
+      render(res, lines.length);
+      $(p + "-result").hidden = false;
+      say(res.changed === 0 && !res.fail ? "Nothing needed to change." : "Done. " + plural(res.changed, res.u1, res.u2) + " changed.");
+      $(p + "-result").scrollIntoView({ block: "start" });
+    }
+
+    function copyResult() {
+      var text = output.value;
+      function done() { say("Copied to your clipboard."); }
+      function fallback() {
+        output.focus(); output.select(); output.setSelectionRange(0, text.length);
+        try { document.execCommand("copy"); done(); }
+        catch (e) { say("Copy did not work. Select the text in the box and copy it by hand.", true); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    }
+
+    function download() {
+      var name = cfg.fileName + ".txt";
+      if (uploadedName) {
+        var m = uploadedName.match(/^(.*?)(\.[^.]+)?$/);
+        var ext = (m[2] || "").toLowerCase();
+        if (ext !== ".csv" && ext !== ".tsv" && ext !== ".txt") ext = ".txt";
+        name = (m[1] || cfg.fileName) + "-" + cfg.fileName + ext;
+      }
+      var blob = new Blob([output.value], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      say("Downloaded " + name + ".");
+    }
+
+    $(p + "-run").addEventListener("click", run);
+    $(p + "-copy").addEventListener("click", copyResult);
+    $(p + "-download").addEventListener("click", download);
+    $(p + "-sample").addEventListener("click", function () { input.value = cfg.sample(); uploadedName = ""; say(cfg.sampleMsg); });
+    $(p + "-clear").addEventListener("click", function () {
+      input.value = ""; output.value = ""; uploadedName = ""; $(p + "-result").hidden = true; say(""); input.focus();
+    });
+    $(p + "-file").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (f.size > 20 * 1024 * 1024) { say("This file is over 20 MB. Please use a smaller file.", true); e.target.value = ""; return; }
+      var reader = new FileReader();
+      reader.onload = function () { input.value = String(reader.result || ""); uploadedName = f.name; say("Loaded " + f.name + ". Click the button to change the format."); };
+      reader.onerror = function () { say("Could not read this file. Try a CSV or TXT file.", true); };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
+  }
+
+  /* ================= DATES ================= */
+  var SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var MONTHS = { jan:1, january:1, feb:2, february:2, mar:3, march:3, apr:4, april:4, may:5, jun:6, june:6,
+                 jul:7, july:7, aug:8, august:8, sep:9, sept:9, september:9, oct:10, october:10,
+                 nov:11, november:11, dec:12, december:12 };
+  var LOCALES = { gu: "gu-IN", hi: "hi-IN", es: "es-ES", fr: "fr-FR", de: "de-DE", pt: "pt-BR", it: "it-IT" };
+  var DATE_FORMATS = [
+    { id: "iso",   label: "year-month-day" },
+    { id: "ymds",  label: "year/month/day" },
+    { id: "dmy",   label: "day/month/year" },
+    { id: "mdy",   label: "month/day/year" },
+    { id: "dmyd",  label: "day-month-year" },
+    { id: "dot",   label: "day.month.year" },
+    { id: "short", label: "" },
+    { id: "long",  label: "" }
+  ];
+
+  function localized(y, m, d, kind, lang) {
+    var loc = LOCALES[lang];
+    if (!loc) return null;
+    try {
+      var f = new Intl.DateTimeFormat(loc, { day: "numeric", month: kind === "long" ? "long" : "short", year: "numeric", timeZone: "UTC" });
+      if (f.resolvedOptions().locale.slice(0, 2) !== loc.slice(0, 2)) return null;
+      return f.format(new Date(Date.UTC(y, m - 1, d)));
+    } catch (e) { return null; }
+  }
+  function fmtDate(y, m, d, id, lang) {
+    switch (id) {
+      case "iso":  return y + "-" + pad(m) + "-" + pad(d);
+      case "ymds": return y + "/" + pad(m) + "/" + pad(d);
+      case "dmy":  return pad(d) + "/" + pad(m) + "/" + y;
+      case "mdy":  return pad(m) + "/" + pad(d) + "/" + y;
+      case "dmyd": return pad(d) + "-" + pad(m) + "-" + y;
+      case "dot":  return pad(d) + "." + pad(m) + "." + y;
+      case "short":
+      case "long":
+        if (lang && lang !== "en") { var t = localized(y, m, d, id, lang); if (t) return t; }
+        return id === "short" ? d + " " + SHORT[m - 1] + " " + y : LONG[m - 1] + " " + d + ", " + y;
+    }
+    return "";
+  }
+  DATE_FORMATS.forEach(function (f) {
+    var o = el("option", null, f.label ? fmtDate(2024, 12, 5, f.id) + " (" + f.label + ")" : fmtDate(2024, 12, 5, f.id, "en"));
+    o.value = f.id; $("d-out").appendChild(o);
+  });
+  function syncLang() { var v = $("d-out").value; $("d-langbox").hidden = !(v === "short" || v === "long"); }
+  $("d-out").addEventListener("change", syncLang);
+
+  function fullYear(s) { if (s.length === 2) { var n = +s; return n < 70 ? 2000 + n : 1900 + n; } return +s; }
+  function validDate(y, m, d) {
+    if (!(y >= 1000 && y <= 9999) || m < 1 || m > 12 || d < 1 || d > 31) return false;
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+  function monthNum(w) { return MONTHS[w.toLowerCase()] || 0; }
+
+  function parseDate(line, dayFirst) {
+    var s = line.trim();
+    if (!s) return { empty: true };
+    s = s.replace(/^(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\.?,?\s+/i, "");
+    s = s.replace(/(\d)(st|nd|rd|th)\b/gi, "$1").replace(/,/g, " ").replace(/\s+/g, " ").trim();
+    var m, y, mo, d, amb = false;
+    if ((m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})$/))) {
+      var a = +m[1], b = +m[2];
+      y = fullYear(m[3]);
+      if (dayFirst) { d = a; mo = b; } else { mo = a; d = b; }
+      amb = a <= 12 && b <= 12 && a !== b;
+    }
+    else if ((m = s.match(/^(\d{1,2})[ \-\/.]+([A-Za-z]+)\.?[ \-\/.]+(\d{4}|\d{2})$/))) { d = +m[1]; mo = monthNum(m[2]); y = fullYear(m[3]); }
+    else if ((m = s.match(/^([A-Za-z]+)\.?[ \-\/.]+(\d{1,2})[ \-\/.]+(\d{4}|\d{2})$/))) { mo = monthNum(m[1]); d = +m[2]; y = fullYear(m[3]); }
+    else if ((m = s.match(/^(\d{4})[ \-\/.]+([A-Za-z]+)\.?[ \-\/.]+(\d{1,2})$/))) { y = +m[1]; mo = monthNum(m[2]); d = +m[3]; }
+    else return { fail: true };
+    if (!mo || !validDate(y, mo, d)) return { fail: true };
+    return { y: y, m: mo, d: d, amb: amb };
+  }
+
+  function processDates(lines) {
+    var dayFirst = $("d-order").value === "dmy", outId = $("d-out").value, lang = $("d-lang").value;
+    var out = [], changes = [], conv = 0, same = 0, fail = 0, amb = 0, langFallback = false;
+    var wantsLang = (outId === "short" || outId === "long") && lang !== "en";
+    if (wantsLang && !localized(2024, 12, 5, outId, lang)) langFallback = true;
+    lines.forEach(function (line, i) {
+      var n = i + 1, r = parseDate(line, dayFirst);
+      if (r.empty) { out.push(""); return; }
+      if (r.fail) { fail++; out.push(line); changes.push({ n: n, before: line, after: null, kind: "fail" }); return; }
+      var res = fmtDate(r.y, r.m, r.d, outId, lang), note = "";
+      out.push(res);
+      if (r.amb) { amb++; note = "Read as " + fmtDate(r.y, r.m, r.d, "short", "en") + ". It could also be " + fmtDate(r.y, r.d, r.m, "short", "en") + "."; }
+      if (res === line.trim()) same++; else conv++;
+      if (res !== line.trim() || r.amb) changes.push({ n: n, before: line, after: res, kind: r.amb ? "amb" : "ok", note: note });
+    });
+    var warn = [];
+    if (amb) warn.push(plural(amb, "date", "dates") + " could be read two ways, like 03/04/2024. They were read as " + (dayFirst ? "day first" : "month first") + ". If your list is the other way round, change the choice above and click again.");
+    if (langFallback) warn.push("This browser has no month names for the language you chose, so English was used.");
+    return { out: out, changes: changes, changed: conv, same: same, fail: fail, u1: "date", u2: "dates", notA: "a date", warn: warn.join(" ") };
+  }
+
+  makeTool("d", {
+    emptyMsg: "Paste some dates or upload a file first.", fileName: "dates", process: processDates,
+    sampleMsg: "Sample loaded (month first, year-month-day). Click Change date format.",
+    sample: function () {
+      $("d-order").value = "mdy"; $("d-out").value = "iso"; syncLang();
+      return ["12/5/24", "5th Dec 2024", "2024.12.06", "December 7, 2024", "12/13/2024", "not a date"].join("\n");
+    }
+  });
+
+  /* ================= TIMES ================= */
+  var TIME_FORMATS = [
+    { id: "h24",  label: "24-hour" },
+    { id: "h24s", label: "24-hour with seconds" },
+    { id: "h12",  label: "12-hour" },
+    { id: "h12s", label: "12-hour with seconds" }
+  ];
+  function fmtTime(h, mi, se, id) {
+    var base = pad(h) + ":" + pad(mi);
+    switch (id) {
+      case "h24":  return base;
+      case "h24s": return base + ":" + pad(se);
+      case "h12":  return ((h % 12) || 12) + ":" + pad(mi) + " " + (h < 12 ? "AM" : "PM");
+      case "h12s": return ((h % 12) || 12) + ":" + pad(mi) + ":" + pad(se) + " " + (h < 12 ? "AM" : "PM");
+    }
+    return "";
+  }
+  TIME_FORMATS.forEach(function (f) {
+    var o = el("option", null, fmtTime(17, 30, 0, f.id) + " (" + f.label + ")");
+    o.value = f.id; $("t-out").appendChild(o);
+  });
+
+  var ZONES = [
+    ["Asia/Kolkata", "India"], ["UTC", "UTC (universal time)"], ["America/New_York", "US East (New York)"],
+    ["America/Chicago", "US Central (Chicago)"], ["America/Denver", "US Mountain (Denver)"], ["America/Los_Angeles", "US West (Los Angeles)"],
+    ["America/Sao_Paulo", "Brazil (São Paulo)"], ["Europe/London", "United Kingdom (London)"],
+    ["Europe/Paris", "Central Europe (Paris, Berlin, Madrid)"], ["Europe/Moscow", "Russia (Moscow)"],
+    ["Asia/Dubai", "United Arab Emirates (Dubai)"], ["Asia/Karachi", "Pakistan (Karachi)"], ["Asia/Dhaka", "Bangladesh (Dhaka)"],
+    ["Asia/Bangkok", "Thailand and Vietnam (Bangkok)"], ["Asia/Singapore", "Singapore and Malaysia"], ["Asia/Shanghai", "China (Shanghai)"],
+    ["Asia/Tokyo", "Japan (Tokyo)"], ["Australia/Sydney", "Australia East (Sydney)"], ["Pacific/Auckland", "New Zealand (Auckland)"],
+    ["Africa/Johannesburg", "South Africa (Johannesburg)"], ["Africa/Lagos", "Nigeria (Lagos)"], ["Africa/Nairobi", "Kenya (Nairobi)"]
+  ];
+  var zoneLabel = {};
+  ZONES.forEach(function (z) {
+    zoneLabel[z[0]] = z[1];
+    ["t-from", "t-to"].forEach(function (id) { var o = el("option", null, z[1]); o.value = z[0]; $(id).appendChild(o); });
+  });
+  $("t-from").value = "Asia/Kolkata"; $("t-to").value = "America/New_York";
+  (function () { var n = new Date(); $("t-date").value = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()); })();
+  $("t-zone").addEventListener("change", function () { $("t-zonebox").hidden = !this.checked; });
+
+  var dtfCache = {};
+  function dtf(tz) {
+    if (!dtfCache[tz]) dtfCache[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" });
+    return dtfCache[tz];
+  }
+  function partsAt(ms, tz) {
+    var o = {};
+    dtf(tz).formatToParts(new Date(ms)).forEach(function (x) { if (x.type !== "literal") o[x.type] = +x.value; });
+    if (o.hour === 24) o.hour = 0;
+    return o;
+  }
+  function offsetMin(ms, tz) {
+    var o = partsAt(ms, tz);
+    var asUtc = Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second);
+    return Math.round((asUtc - Math.floor(ms / 1000) * 1000) / 60000);
+  }
+  function zonedToUtc(y, m, d, h, mi, s, tz) {
+    var guess = Date.UTC(y, m - 1, d, h, mi, s);
+    var t = guess - offsetMin(guess, tz) * 60000;
+    return guess - offsetMin(t, tz) * 60000;
+  }
+  function offLabel(min) { var a = Math.abs(min); return "UTC" + (min < 0 ? "-" : "+") + pad(Math.floor(a / 60)) + ":" + pad(a % 60); }
+
+  function parseTime(line) {
+    var s = line.trim().toLowerCase().replace(/\s+/g, " ");
+    if (!s) return { empty: true };
+    if (s === "noon" || s === "midday") return { h: 12, mi: 0, se: 0, noMer: false };
+    if (s === "midnight") return { h: 0, mi: 0, se: 0, noMer: false };
+    var m, h, mi = 0, se = 0, mer = null;
+    if ((m = s.match(/^(\d{1,2})[:.h](\d{2})(?:[:.](\d{2}))?\s?(a\.?m\.?|p\.?m\.?)?$/))) { h = +m[1]; mi = +m[2]; se = m[3] ? +m[3] : 0; mer = m[4] ? m[4].charAt(0) : null; }
+    else if ((m = s.match(/^(\d{1,2})\s?(a\.?m\.?|p\.?m\.?)$/))) { h = +m[1]; mer = m[2].charAt(0); }
+    else if ((m = s.match(/^(\d{2})(\d{2})$/))) { h = +m[1]; mi = +m[2]; }
+    else return { fail: true };
+    if (mi > 59 || se > 59) return { fail: true };
+    var noMer = false;
+    if (mer) { if (h < 1 || h > 12) return { fail: true }; h = (h % 12) + (mer === "p" ? 12 : 0); }
+    else { if (h > 23) return { fail: true }; noMer = h >= 1 && h <= 12; }
+    return { h: h, mi: mi, se: se, noMer: noMer };
+  }
+
+  function processTimes(lines) {
+    var outId = $("t-out").value, useZone = $("t-zone").checked;
+    var from = $("t-from").value, to = $("t-to").value, dy, dm, dd;
+    if (useZone) {
+      var dm_ = $("t-date").value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!dm_) return { error: "Pick the date of these times first." };
+      dy = +dm_[1]; dm = +dm_[2]; dd = +dm_[3];
+    }
+    var out = [], changes = [], conv = 0, same = 0, fail = 0, noMerCount = 0, moved = 0, firstOffs = null;
+    lines.forEach(function (line, i) {
+      var n = i + 1, r = parseTime(line);
+      if (r.empty) { out.push(""); return; }
+      if (r.fail) { fail++; out.push(line); changes.push({ n: n, before: line, after: null, kind: "fail" }); return; }
+      if (r.noMer) noMerCount++;
+      var h = r.h, mi = r.mi, se = r.se, note = "";
+      if (useZone) {
+        var t = zonedToUtc(dy, dm, dd, h, mi, se, from), chk = partsAt(t, from);
+        if (chk.hour !== h || chk.minute !== mi) {
+          fail++; out.push(line);
+          changes.push({ n: n, before: line, after: null, kind: "fail", note: "This time does not exist on that date in the 'From' zone, because clocks move forward. Left unchanged." });
+          return;
+        }
+        var tp = partsAt(t, to);
+        var shift = Math.round((Date.UTC(tp.year, tp.month - 1, tp.day) - Date.UTC(dy, dm - 1, dd)) / 86400000);
+        if (!firstOffs) firstOffs = [offLabel(offsetMin(t, from)), offLabel(offsetMin(t, to))];
+        h = tp.hour; mi = tp.minute; se = tp.second;
+        if (shift !== 0) { moved++; note = shift > 0 ? "Next day in the new time zone." : "Previous day in the new time zone."; }
+      }
+      var res = fmtTime(h, mi, se, outId);
+      out.push(res);
+      if (res === line.trim()) same++; else conv++;
+      if (res !== line.trim() || note) changes.push({ n: n, before: line, after: res, kind: note ? "amb" : "ok", note: note });
+    });
+    var warn = [];
+    if (useZone && firstOffs) warn.push("Moved from " + zoneLabel[from] + " (" + firstOffs[0] + ") to " + zoneLabel[to] + " (" + firstOffs[1] + ") for " + dy + "-" + pad(dm) + "-" + pad(dd) + ".");
+    if (moved) warn.push(plural(moved, "time is", "times are") + " on a different day in the new time zone. See the list below.");
+    if (noMerCount) warn.push(plural(noMerCount, "time had", "times had") + " no AM or PM, like 05:30. They were read as 24-hour times, so 05:30 is half past five in the morning.");
+    return { out: out, changes: changes, changed: conv, same: same, fail: fail, u1: "time", u2: "times", notA: "a time", warn: warn.join(" ") };
+  }
+
+  makeTool("t", {
+    emptyMsg: "Paste some times or upload a file first.", fileName: "times", process: processTimes,
+    sampleMsg: "Sample loaded (24-hour). Click Change time format.",
+    sample: function () { $("t-out").value = "h24"; $("t-zone").checked = false; $("t-zonebox").hidden = true; return ["5:30 PM", "17.45", "9am", "0730", "noon", "25:00"].join("\n"); }
+  });
+
+  /* ================= NUMBERS ================= */
+  var NUM_STYLES = {
+    us:    { label: "US, UK, India style",        sep: ",", dec: "." },
+    eu:    { label: "Germany, Spain, Italy style", sep: ".", dec: "," },
+    fr:    { label: "France style",                sep: " ", dec: "," },
+    in:    { label: "India lakh style",            sep: ",", dec: ".", indian: true },
+    ch:    { label: "Switzerland style",           sep: "'", dec: "." },
+    plain: { label: "no thousands separator",      sep: "",  dec: "." },
+    plainc:{ label: "no thousands separator, comma decimal", sep: "", dec: "," }
+  };
+  function groupWestern(i, sep) { return sep ? i.replace(/\B(?=(\d{3})+(?!\d))/g, sep) : i; }
+  function groupIndian(i, sep) {
+    if (i.length <= 3) return i;
+    return i.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, sep) + sep + i.slice(-3);
+  }
+  function incStr(s) {
+    var a = s.split(""), k = a.length - 1;
+    while (k >= 0) { if (a[k] === "9") { a[k] = "0"; k--; } else { a[k] = String(+a[k] + 1); return a.join(""); } }
+    return "1" + a.join("");
+  }
+  function roundStr(i, f, places) {
+    if (f.length <= places) return [i, f + new Array(places - f.length + 1).join("0")];
+    var keep = f.slice(0, places), digits = i + keep;
+    if (f.charAt(places) >= "5") digits = incStr(digits);
+    var ni = digits.slice(0, digits.length - places).replace(/^0+(?=\d)/, "") || "0";
+    return [ni, places ? digits.slice(digits.length - places) : ""];
+  }
+  function fmtNumber(r, style, places, sym, pos) {
+    var i = r.int, f = r.frac;
+    if (places !== "keep") { var rr = roundStr(i, f, +places); i = rr[0]; f = rr[1]; }
+    var st = NUM_STYLES[style];
+    var body = (st.indian ? groupIndian(i, st.sep) : groupWestern(i, st.sep)) + (f ? st.dec + f : "");
+    var isZero = /^[0.,' ]*$/.test(i + f) && !/[1-9]/.test(i + f);
+    var sign = r.neg && !isZero ? "-" : "";
+    if (!sym) return sign + body;
+    if (pos === "after") return sign + body + " " + sym;
+    return sign + sym + (sym.length > 1 ? " " : "") + body;
+  }
+  Object.keys(NUM_STYLES).forEach(function (k) {
+    var o = el("option", null, fmtNumber({ int: "1234567", frac: "89", neg: false }, k, "keep", "", "before") + " (" + NUM_STYLES[k].label + ")");
+    o.value = k; $("n-out").appendChild(o);
+  });
+
+  function parseNumber(line, commaDecimal) {
+    var s = line.trim();
+    if (!s) return { empty: true };
+    var neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1).trim(); }
+    s = s.replace(/[$€£₹¥]/g, "").replace(/\b(USD|EUR|GBP|INR|JPY|CNY|CAD|AUD|CHF|AED|Rs)\b\.?/gi, "").trim();
+    if (/^[-\u2212\u2013]/.test(s)) { neg = true; s = s.slice(1).trim(); }
+    else if (/[-\u2212\u2013]$/.test(s)) { neg = true; s = s.slice(0, -1).trim(); }
+    s = s.replace(/^\+/, "").replace(/[ \u00a0\u202f']/g, "");
+    var t, amb = false, alt = "";
+    if (!commaDecimal) {
+      if (!(/^(\d+|\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})(\.\d+)?$/.test(s) || /^\.\d+$/.test(s))) return { fail: true };
+      if (/^\d{1,3},\d{3}$/.test(s)) { amb = true; alt = s.replace(",", "."); }
+      t = s.replace(/,/g, "");
+    } else {
+      if (!(/^(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$/.test(s) || /^,\d+$/.test(s))) return { fail: true };
+      if (/^\d{1,3}\.\d{3}$/.test(s)) { amb = true; alt = s; }
+      t = s.replace(/\./g, "").replace(",", ".");
+    }
+    var parts = t.split(".");
+    var i = (parts[0] || "0").replace(/^0+(?=\d)/, "");
+    return { int: i, frac: parts[1] || "", neg: neg, amb: amb, alt: alt };
+  }
+
+  function processNumbers(lines) {
+    var commaDec = $("n-in").value === "comma", style = $("n-out").value, places = $("n-dec").value;
+    var sym = $("n-sym").value, pos = $("n-pos").value;
+    var out = [], changes = [], conv = 0, same = 0, fail = 0, amb = 0;
+    lines.forEach(function (line, i) {
+      var n = i + 1, r = parseNumber(line, commaDec);
+      if (r.empty) { out.push(""); return; }
+      if (r.fail) {
+        fail++; out.push(line);
+        changes.push({ n: n, before: line, after: null, kind: "fail", note: "Not a number in the style you chose, left unchanged" });
+        return;
+      }
+      var res = fmtNumber(r, style, places, sym, pos), note = "";
+      out.push(res);
+      if (r.amb) {
+        amb++;
+        note = "Read as " + r.int + " (" + (commaDec ? "the dot is a thousands separator" : "the comma is a thousands separator") + "). It could also be " + r.alt + " if it is a decimal point.";
+      }
+      if (res === line.trim()) same++; else conv++;
+      if (res !== line.trim() || r.amb) changes.push({ n: n, before: line, after: res, kind: r.amb ? "amb" : "ok", note: note });
+    });
+    var warn = "";
+    if (amb) warn = plural(amb, "number", "numbers") + " could be read two ways, like 1,234. They were read the way you chose above. If that is wrong, change the choice and click again.";
+    return { out: out, changes: changes, changed: conv, same: same, fail: fail, u1: "number", u2: "numbers", notA: "a number", warn: warn };
+  }
+
+  makeTool("n", {
+    emptyMsg: "Paste some numbers or upload a file first.", fileName: "numbers", process: processNumbers,
+    sampleMsg: "Sample loaded (dot decimal in, Germany style out). Click Change number format.",
+    sample: function () {
+      $("n-in").value = "dot"; $("n-out").value = "eu"; $("n-dec").value = "keep"; $("n-sym").value = ""; $("n-pos").value = "before";
+      return ["1234.5", "1,234.56", "$12,34,567.89", "(2,500.00)", "1,234", "1.234,56", "abc"].join("\n");
+    }
+  });
+
+  /* ================= tabs ================= */
+  var TABS = { d: "dates", t: "times", n: "numbers" };
+  function showTab(k, focus) {
+    Object.keys(TABS).forEach(function (x) {
+      var on = x === k;
+      $("tab-" + x).setAttribute("aria-selected", on ? "true" : "false");
+      $("tab-" + x).tabIndex = on ? 0 : -1;
+      $("pane-" + x).hidden = !on;
+    });
+    if (focus) $("tab-" + k).focus();
+  }
+  Object.keys(TABS).forEach(function (k) {
+    $("tab-" + k).addEventListener("click", function () { showTab(k); if (history.replaceState) history.replaceState(null, "", "#" + TABS[k]); });
+    $("tab-" + k).addEventListener("keydown", function (e) {
+      var keys = Object.keys(TABS), i = keys.indexOf(k);
+      if (e.key === "ArrowRight") { e.preventDefault(); showTab(keys[(i + 1) % keys.length], true); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); showTab(keys[(i + keys.length - 1) % keys.length], true); }
+    });
+  });
+  function fromHash() {
+    var h = (location.hash || "").replace("#", "");
+    Object.keys(TABS).forEach(function (k) { if (TABS[k] === h) showTab(k); });
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
