@@ -1,80 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://dataformathub.github.io/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://mess2neat.github.io/</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/json-to-csv.html</loc>
-    <lastmod>2026-12-03</lastmod>
+    <loc>https://mess2neat.github.io/json-to-csv.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/csv-to-json.html</loc>
-    <lastmod>2026-12-03</lastmod>
+    <loc>https://mess2neat.github.io/csv-to-json.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/remove-duplicates.html</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://mess2neat.github.io/remove-duplicates.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/trim-spaces-change-case.html</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://mess2neat.github.io/trim-spaces-change-case.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/date-format-converter.html</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://mess2neat.github.io/date-format-converter.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/remove-duplicates-excel-google-sheets.html</loc>
-    <lastmod>2026-12-12</lastmod>
+    <loc>https://mess2neat.github.io/remove-duplicates-excel-google-sheets.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/guide.html</loc>
-    <lastmod>2026-12-03</lastmod>
+    <loc>https://mess2neat.github.io/guide.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/faq.html</loc>
-    <lastmod>2026-12-03</lastmod>
+    <loc>https://mess2neat.github.io/faq.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/about.html</loc>
-    <lastmod>2026-12-03</lastmod>
+    <loc>https://mess2neat.github.io/about.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/contact.html</loc>
-    <lastmod>2026-12-03</lastmod>
+    <loc>https://mess2neat.github.io/contact.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/privacy.html</loc>
-    <lastmod>2026-12-03</lastmod>
+    <loc>https://mess2neat.github.io/privacy.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://dataformathub.github.io/terms.html</loc>
-    <lastmod>2026-12-03</lastmod>
+    <loc>https://mess2neat.github.io/terms.html</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
