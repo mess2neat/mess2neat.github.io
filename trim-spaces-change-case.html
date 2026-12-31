@@ -228,12 +228,6 @@
       <p class="note" id="changesNote" hidden></p>
     </section>
 
-    <section class="panel help" id="help" hidden aria-labelledby="help-title">
-      <h2 id="help-title">Big or messy file?</h2>
-      <p>I clean Excel and Google Sheets data on Fiverr: duplicates, extra spaces, capital letters and date formats.</p>
-      <a class="btn btn-main" id="gigLink" href="#" target="_blank" rel="noopener">View my Fiverr gig</a>
-    </section>
-
     <section class="panel" aria-labelledby="how-title">
       <h2 id="how-title">How to fix spaces and case</h2>
       <ol class="steps">
@@ -275,9 +269,6 @@
 
 <script>
 (function () {
-  // Your Fiverr gig link. The "Big or messy file?" box shows only when this is filled.
-  var GIG_URL = "https://www.fiverr.com/gohelmukund87/clean-and-fix-your-messy-excel-or-google-sheets-data";
-
   var $ = function (id) { return document.getElementById(id); };
   var input = $("input"), output = $("output"), statusEl = $("status");
   var uploadedName = "";
@@ -288,11 +279,6 @@
     "",
     "mark JONES,  chicago"
   ].join("\n");
-
-  if (GIG_URL) {
-    $("gigLink").href = GIG_URL;
-    $("help").hidden = false;
-  }
 
   function say(msg, isError) {
     statusEl.textContent = msg;

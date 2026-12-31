@@ -377,12 +377,6 @@
       </section>
     </div>
 
-    <section class="panel help" id="help" hidden aria-labelledby="help-title">
-      <h2 id="help-title">Big or messy file?</h2>
-      <p>I clean Excel and Google Sheets data on Fiverr: duplicates, extra spaces, capital letters and date formats.</p>
-      <a class="btn btn-main" id="gigLink" href="#" target="_blank" rel="noopener">View my Fiverr gig</a>
-    </section>
-
     <!-- ============ GUIDE ============ -->
     <section class="panel" aria-labelledby="how-title">
       <h2 id="how-title">How to use this converter</h2>
@@ -499,15 +493,10 @@
 
 <script>
 (function () {
-  // Your Fiverr gig link. The "Big or messy file?" box shows only when this is filled.
-  var GIG_URL = "https://www.fiverr.com/gohelmukund87/clean-and-fix-your-messy-excel-or-google-sheets-data";
-
   var $ = function (id) { return document.getElementById(id); };
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-
-  if (GIG_URL) { $("gigLink").href = GIG_URL; $("help").hidden = false; }
 
   /* ================= shared tool wiring ================= */
   function makeTool(p, cfg) {
