@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mess2neat.github.io/sitemap.xml
