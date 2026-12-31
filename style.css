@@ -47,3 +47,5 @@ nav.top a.active{background:#334155;color:#fff;font-weight:600}
 .cards+.info-section{margin-top:18px}
 pre{background:#f1f5f9;padding:10px;border-radius:6px;overflow-x:auto;font-size:.85rem;margin-bottom:10px}
 pre code{padding:0;background:none}
+/* Menu wraps on small screens */
+nav.top{flex-wrap:wrap;justify-content:center;white-space:normal}
