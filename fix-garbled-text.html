@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix Garbled Text Online – Repair Ã© and â€™ in CSV Files | Mess2Neat</title>
+<meta name="description" content="Fix garbled letters like Ã©, â€™ or àª— in CSV and text files. Paste your text or upload a file, get the real letters back, and download a file that opens correctly in Excel. Free, and your text stays on your device.">
+<link rel="canonical" href="https://mess2neat.github.io/fix-garbled-text.html">
+<style>
+  :root {
+    --sheet: #F4F6FA;
+    --grid: #E7EBF2;
+    --ink: #172033;
+    --slate: #55627A;
+    --accent: #2F44D4;
+    --mark: #FFE28A;
+    --paper: #FFFFFF;
+    --line: #CBD3E1;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background-color: var(--sheet);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    font: 1rem/1.6 var(--sans);
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px 48px; }
+  .site { padding: 20px 0 8px; font-weight: 700; }
+  .site a { color: var(--ink); text-decoration: none; }
+  .site a:hover { text-decoration: underline; }
+
+  /* The one memorable element: the headline and its removed copy */
+  .hero { padding: 28px 0 24px; }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(2.1rem, 8vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 .line { display: block; }
+  .hero h1 .ghost {
+    display: inline-block;
+    margin-top: 6px;
+    background: var(--mark);
+    color: var(--slate);
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--ink);
+  }
+  .hero p { margin: 18px 0 0; max-width: 56ch; color: var(--slate); font-size: 1.1rem; }
+
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--ink);
+    border-radius: 6px;
+    padding: 20px 18px;
+    margin-bottom: 20px;
+  }
+  .panel h2 { margin: 0 0 10px; font-family: var(--serif); font-size: 1.5rem; line-height: 1.2; }
+  .panel h3 { margin: 22px 0 6px; font-size: 1.05rem; }
+
+  label.field { display: block; font-weight: 600; margin-bottom: 6px; }
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: 190px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #FCFDFE;
+    color: var(--ink);
+    font: 0.9rem/1.5 var(--mono);
+    white-space: pre;
+    overflow: auto;
+    resize: vertical;
+  }
+  textarea[readonly] { background: #F4F6FA; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .btn {
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 6px;
+    border: 1px solid var(--ink);
+    font: 600 1rem var(--sans);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-main { background: var(--ink); color: #fff; }
+  .btn-main:hover { background: #26324d; }
+  .btn-quiet { background: var(--paper); color: var(--ink); border-color: var(--line); }
+  .btn-quiet:hover { border-color: var(--ink); }
+  input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  input[type="file"]:focus-visible + label.btn { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  fieldset { margin: 16px 0 0; padding: 0; border: 0; }
+  legend { padding: 0; font-weight: 600; }
+  .opt { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+  .opt input { width: 20px; height: 20px; accent-color: var(--ink); }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  #status { margin: 14px 0 0; font-weight: 600; min-height: 1.6em; }
+  #status.error { color: #A12A1B; }
+
+  .stats { margin: 0 0 14px; font-size: 1.15rem; font-weight: 700; }
+  .stats span { background: var(--mark); padding: 1px 6px; border-radius: 3px; }
+
+  .changes { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; max-height: 340px; overflow: auto; }
+  .changes li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--grid); font: 0.88rem/1.5 var(--mono); }
+  .changes li:last-child { border-bottom: 0; }
+  .changes .n { color: var(--slate); text-align: right; }
+  .changes .t { overflow-wrap: anywhere; }
+  .changes li.dup { background: var(--mark); }
+  .changes li.dup .txt { text-decoration: line-through; text-decoration-color: var(--ink); }
+  .changes .tag { display: block; font: 0.8rem var(--sans); color: var(--ink); font-weight: 600; }
+  .changes li.empty { color: var(--slate); }
+  .note { color: var(--slate); font-size: 0.92rem; margin: 8px 0 0; }
+
+  .help { border-left: 4px solid var(--accent); }
+  .help p { margin: 0 0 14px; }
+
+  ol.steps { margin: 0; padding-left: 1.3rem; }
+  ol.steps li { margin-bottom: 6px; }
+  details { border-top: 1px solid var(--grid); padding: 12px 0; }
+  details:last-of-type { border-bottom: 1px solid var(--grid); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--slate); max-width: 62ch; }
+  .foot { color: var(--slate); font-size: 0.92rem; padding-top: 4px; }
+
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 4px; }
+  .tools a { color: var(--ink); font-weight: 600; text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; }
+  .tools a:hover { border-bottom-color: var(--line); }
+  .tools a[aria-current="page"] { border-bottom-color: var(--ink); }
+  .links a { color: var(--accent); font-weight: 600; }
+  /* Compare Two Lists */
+  .hero h1 .mark {
+    display: inline-block;
+    margin-top: 10px;
+    background: var(--mark);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: clamp(1rem, 4.2vw, 1.3rem);
+    font-weight: 700;
+    letter-spacing: 0;
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+  .two { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 640px) { .two { grid-template-columns: 1fr 1fr; } }
+  .two textarea { min-height: 220px; }
+  #outA, #outBoth, #outB { min-height: 130px; }
+  .count { color: var(--slate); font-weight: 600; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Fix Garbled Text */
+  .grid3 { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+  @media (min-width: 640px) { .grid3 { grid-template-columns: 1fr 1fr; } }
+  select {
+    width: 100%; min-height: 48px; padding: 8px 12px;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--paper);
+    color: var(--ink); font: 1rem var(--sans);
+  }
+  #inp { min-height: 200px; }
+  #out { min-height: 200px; }
+  #warnings .note { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site"><a href="index.html">Mess2Neat</a></header>
+  <nav class="tools" aria-label="Tools"><a href="index.html">Home</a><a href="json-to-csv.html">JSON to CSV</a><a href="csv-to-json.html">CSV to JSON</a><a href="remove-duplicates.html">Remove Duplicates</a><a href="trim-spaces-change-case.html">Fix Spaces &amp; Case</a><a href="date-format-converter.html">Format Converter</a><a href="compare-lists.html">Compare Lists</a><a href="compare-csv.html">Compare CSV</a><a href="fix-garbled-text.html" aria-current="page">Fix Garbled Text</a></nav>
+
+  <section class="hero">
+    <h1>
+      <span class="line">Fix garbled text</span>
+      <span class="mark" aria-hidden="true">cafÃ© → café</span>
+    </h1>
+    <p>Does your CSV or text show strange letters like Ã©, â€™ or àª—? Paste it here and get the real text back. You can also download a file that opens correctly in Excel.</p>
+  </section>
+
+  <main>
+    <section class="panel" aria-labelledby="tool-title">
+      <h2 id="tool-title">Your text</h2>
+
+      <label class="field" for="inp">Paste the garbled text, or upload a file</label>
+      <textarea id="inp" wrap="off" spellcheck="false" autocomplete="off" placeholder="cafÃ©, seÃ±or, â€œquotedâ€"></textarea>
+
+      <div class="row">
+        <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain">
+        <label for="file" class="btn btn-quiet">Upload file</label>
+        <button type="button" class="btn btn-quiet" id="sample">Load sample</button>
+        <button type="button" class="btn btn-quiet" id="clear">Clear</button>
+      </div>
+
+      <div class="grid3">
+        <div>
+          <label class="field" for="enc">How to read an uploaded file</label>
+          <select id="enc">
+            <option value="utf-8" selected>UTF-8 (most files)</option>
+            <option value="windows-1252">Windows-1252 (Western Europe, older Excel files)</option>
+            <option value="windows-1250">Windows-1250 (Central Europe)</option>
+            <option value="windows-1251">Windows-1251 (Russian)</option>
+            <option value="windows-1254">Windows-1254 (Turkish)</option>
+            <option value="utf-16le">UTF-16</option>
+            <option value="shift_jis">Shift JIS (Japanese)</option>
+            <option value="gbk">GBK (Chinese)</option>
+          </select>
+        </div>
+      </div>
+      <p class="note">Only used when you upload a file. If letters show as � after uploading, try another choice here.</p>
+
+      <fieldset>
+        <legend>What to fix</legend>
+        <label class="opt"><input type="checkbox" id="optRepair" checked> Repair garbled letters (Ã©, â€™, àª—)</label>
+        <label class="opt"><input type="checkbox" id="optInvisible" checked> Remove invisible characters</label>
+        <label class="opt"><input type="checkbox" id="optSpaces" checked> Change non-breaking spaces to normal spaces</label>
+        <label class="opt"><input type="checkbox" id="optNfc" checked> Make accented letters consistent (Unicode NFC)</label>
+      </fieldset>
+
+      <div class="row">
+        <button type="button" class="btn btn-main" id="run">Fix text</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" id="result" hidden aria-labelledby="result-title">
+      <h2 id="result-title">The fixed text</h2>
+      <p class="stats" id="stats"></p>
+      <div id="warnings"></div>
+
+      <label class="field vh" for="out">Fixed text</label>
+      <textarea id="out" wrap="off" readonly spellcheck="false"></textarea>
+      <div class="row">
+        <button type="button" class="btn btn-main" id="copy">Copy fixed text</button>
+        <button type="button" class="btn btn-quiet" id="dlCsv">Download for Excel (.csv)</button>
+        <button type="button" class="btn btn-quiet" id="dlTxt">Download as .txt</button>
+      </div>
+      <p class="note">Downloads are saved as UTF-8 with a marker at the start, so Excel opens accented and Indian-language letters correctly.</p>
+
+      <h3>Lines that changed <span class="count" id="countLines"></span></h3>
+      <ul class="changes" id="changes"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="how-title">
+      <h2 id="how-title">How to fix garbled text</h2>
+      <ol class="steps">
+        <li>Paste the garbled text in the box, or upload your CSV or TXT file.</li>
+        <li>Leave the four options ticked. Click Fix text.</li>
+        <li>Check the lines that changed. Copy the result, or download a file for Excel.</li>
+      </ol>
+
+      <h3>Questions</h3>
+      <details>
+        <summary>Why does my text look like Ã© and â€™?</summary>
+        <p>A computer saves text as bytes. Letters like é or ગ need more than one byte. If a program reads those bytes with the wrong set of rules, it shows two or three wrong letters instead of one. Your text is usually not damaged. This tool reverses the mistake.</p>
+      </details>
+      <details>
+        <summary>Does it work for Gujarati, Hindi and other Indian languages?</summary>
+        <p>Yes, when the garbling looks like àª—à«... or à¤…. That is the same mistake with a longer letter. Click Load sample to see a Gujarati example.</p>
+      </details>
+      <details>
+        <summary>My text shows question marks (?) or � instead of letters. Can it fix that?</summary>
+        <p>No. Those letters were lost when the file was saved, so the original letters no longer exist in the file. Export the file again from the program that made it. In Excel, use Save As and choose CSV UTF-8.</p>
+      </details>
+      <details>
+        <summary>Will it change text that is already correct?</summary>
+        <p>It repairs a group of letters only when they can be read as one proper letter. Normal words like café or Zürich are left alone. Always read the list of changed lines before you use the result.</p>
+      </details>
+      <details>
+        <summary>What are invisible characters?</summary>
+        <p>They are marks you cannot see, like a zero-width space or the marker some programs put at the start of a file. They can break searches and matching. This tool removes them, but keeps the joiners that Indian languages and emoji need.</p>
+      </details>
+      <details>
+        <summary>Which file types can I upload?</summary>
+        <p>CSV, TSV and TXT files. For an Excel file, use Save As and choose CSV UTF-8 first.</p>
+      </details>
+      <details>
+        <summary>Is my text uploaded anywhere?</summary>
+        <p>No. Everything happens inside your browser. Your text is not sent to a server.</p>
+      </details>
+      <details>
+        <summary>How big can the file be?</summary>
+        <p>Up to 20 MB. Very large files can be slow on a phone, so use a computer for those.</p>
+      </details>
+    </section>
+
+    <p class="foot links">Mess2Neat: free online data tools. Also try <a href="trim-spaces-change-case.html">Fix spaces and case</a> and <a href="csv-to-json.html">CSV to JSON</a>.</p>
+  </main>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var INP = $("inp"), statusEl = $("status");
+  var MAX_LIST = 25;
+  var fileBase = "fixed-text";
+  var fixedText = "";
+
+  // Characters that Windows-1252 shows for the bytes 0x80 to 0x9F
+  var CP1252 = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87,
+    0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92,
+    0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A,
+    0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
+  var REV = {};
+  Object.keys(CP1252).forEach(function (k) { REV[CP1252[k]] = Number(k); });
+
+  var decoder = new TextDecoder("utf-8", { fatal: true });
+
+  function say(msg, isError) { statusEl.textContent = msg; statusEl.className = isError ? "error" : ""; }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+
+  /* Make the mistake on purpose (used for the sample) */
+  function garble(s) {
+    var bytes = new TextEncoder().encode(s), out = "";
+    for (var i = 0; i < bytes.length; i++) {
+      var b = bytes[i];
+      out += String.fromCharCode(b >= 0x80 && b <= 0x9F && REV[b] !== undefined ? REV[b] : b);
+    }
+    return out;
+  }
+
+  /* Undo the mistake: read groups of wrong letters as UTF-8 bytes */
+  function repairOnce(str) {
+    var chars = Array.from(str), n = chars.length, bytes = new Array(n), out = "", count = 0, i, k;
+    for (i = 0; i < n; i++) {
+      var cp = chars[i].codePointAt(0);
+      bytes[i] = cp < 0x100 ? cp : CP1252[cp];
+    }
+    i = 0;
+    while (i < n) {
+      var b = bytes[i];
+      if (b !== undefined && b >= 0xC2 && b <= 0xF4) {
+        var len = b >= 0xF0 ? 4 : (b >= 0xE0 ? 3 : 2);
+        var ok = i + len <= n;
+        for (k = 1; ok && k < len; k++) {
+          var c = bytes[i + k];
+          if (c === undefined || c < 0x80 || c > 0xBF) ok = false;
+        }
+        if (ok) {
+          var chunk = new Uint8Array(len);
+          for (k = 0; k < len; k++) chunk[k] = bytes[i + k];
+          try {
+            out += decoder.decode(chunk);
+            i += len; count++;
+            continue;
+          } catch (e) { /* not valid UTF-8, keep the letters as they are */ }
+        }
+      }
+      out += chars[i]; i++;
+    }
+    return { text: out, count: count };
+  }
+
+  function repair(str) {
+    var total = 0;
+    for (var pass = 0; pass < 3; pass++) {
+      var r = repairOnce(str);
+      if (!r.count) break;
+      str = r.text; total += r.count;
+    }
+    return { text: str, count: total };
+  }
+
+  var INVISIBLE = /[\u200B\u2060\uFEFF\u00AD\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u0080-\u009F]/g;
+  var ODD_SPACES = /[\u00A0\u2000-\u200A\u202F\u205F]/g;
+
+  function fixLine(line, o, stat) {
+    var s = line;
+    if (o.repair) { var r = repair(s); s = r.text; stat.repaired += r.count; }
+    if (o.invisible) { s = s.replace(INVISIBLE, function () { stat.invisible++; return ""; }); }
+    if (o.spaces) { s = s.replace(ODD_SPACES, function () { stat.spaces++; return " "; }); }
+    if (o.nfc) { s = s.normalize("NFC"); }
+    return s;
+  }
+
+  function run() {
+    var text = INP.value;
+    if (!text.trim()) { say("Paste some text or upload a file first.", true); $("result").hidden = true; return; }
+    var o = { repair: $("optRepair").checked, invisible: $("optInvisible").checked, spaces: $("optSpaces").checked, nfc: $("optNfc").checked };
+    var stat = { repaired: 0, invisible: 0, spaces: 0 };
+    var parts = text.split(/(\r\n|\r|\n)/), changed = [], out = "", lineCount = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2 === 1) { out += parts[i]; continue; }
+      lineCount++;
+      var fixed = fixLine(parts[i], o, stat);
+      if (fixed !== parts[i]) changed.push({ n: lineCount, before: parts[i], after: fixed });
+      out += fixed;
+    }
+    fixedText = out;
+    $("out").value = out;
+
+    var statsEl = $("stats");
+    statsEl.textContent = "";
+    var mark = document.createElement("span");
+    mark.textContent = changed.length
+      ? "Fixed " + plural(changed.length, "line", "lines") + " out of " + lineCount
+      : "Nothing needed fixing";
+    statsEl.appendChild(mark);
+
+    var w = $("warnings");
+    w.textContent = "";
+    function note(t) { var p = document.createElement("p"); p.className = "note"; p.textContent = t; w.appendChild(p); }
+    var bits = [];
+    if (stat.repaired) bits.push(plural(stat.repaired, "garbled letter repaired", "garbled letters repaired"));
+    if (stat.invisible) bits.push(plural(stat.invisible, "invisible character removed", "invisible characters removed"));
+    if (stat.spaces) bits.push(plural(stat.spaces, "non-breaking space changed", "non-breaking spaces changed"));
+    if (bits.length) note(bits.join(", ") + ".");
+    var lost = (text.match(/\uFFFD/g) || []).length;
+    if (lost) note(lost + (lost === 1 ? " letter is" : " letters are") + " already lost and shows as �. Lost letters cannot be recovered. Export the file again from the program that made it, or try another choice under “How to read an uploaded file”.");
+    if (!changed.length && !lost) note("No garbled letters were found. If the text still looks wrong, it may have been saved with a different encoding. Upload the file and try another choice under “How to read an uploaded file”.");
+
+    $("countLines").textContent = "(" + changed.length + ")";
+    var list = $("changes");
+    list.textContent = "";
+    changed.slice(0, MAX_LIST).forEach(function (c) {
+      var li = document.createElement("li");
+      var n = document.createElement("span"); n.className = "n"; n.textContent = c.n;
+      var txt = document.createElement("span"); txt.className = "txt";
+      var t1 = document.createElement("span"); t1.className = "tag"; t1.textContent = "Before";
+      var b = document.createElement("span"); b.textContent = c.before.length > 300 ? c.before.slice(0, 300) + "…" : c.before;
+      var t2 = document.createElement("span"); t2.className = "tag"; t2.textContent = "After";
+      var a = document.createElement("span"); a.textContent = c.after.length > 300 ? c.after.slice(0, 300) + "…" : c.after;
+      txt.appendChild(t1); txt.appendChild(b); txt.appendChild(document.createElement("br"));
+      txt.appendChild(t2); txt.appendChild(a);
+      li.appendChild(n); li.appendChild(txt);
+      list.appendChild(li);
+    });
+    if (changed.length > MAX_LIST) {
+      var li2 = document.createElement("li"); li2.className = "empty";
+      var e1 = document.createElement("span"); e1.className = "n"; e1.textContent = "…";
+      var e2 = document.createElement("span"); e2.textContent = "Showing the first " + MAX_LIST + " of " + changed.length + " changed lines.";
+      li2.appendChild(e1); li2.appendChild(e2); list.appendChild(li2);
+    }
+
+    $("result").hidden = false;
+    say("Done.");
+    $("result").scrollIntoView({ block: "start" });
+  }
+
+  /* ---------- copy and download ---------- */
+  function copyFixed() {
+    var box = $("out"), text = box.value;
+    if (!text) { say("There is nothing to copy."); return; }
+    function done() { say("Copied to your clipboard."); }
+    function fallback() {
+      box.focus(); box.select(); box.setSelectionRange(0, text.length);
+      try { document.execCommand("copy"); done(); }
+      catch (e) { say("Copy did not work. Select the text in the box and copy it by hand.", true); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  function save(ext, withBom, mime) {
+    if (!fixedText) return;
+    var blob = new Blob([(withBom ? "\ufeff" : "") + fixedText], { type: mime + ";charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = fileBase + "." + ext;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say("Downloaded " + fileBase + "." + ext + ".");
+  }
+
+  /* ---------- file upload ---------- */
+  $("file").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 20 * 1024 * 1024) { say("This file is over 20 MB. Please use a smaller file.", true); e.target.value = ""; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        INP.value = new TextDecoder($("enc").value).decode(new Uint8Array(reader.result));
+        fileBase = (f.name.replace(/\.[^.]+$/, "") || "file") + "-fixed";
+        say("Loaded " + f.name + ". Click Fix text.");
+      } catch (err) {
+        say("Could not read this file with that choice. Try another one.", true);
+      }
+    };
+    reader.onerror = function () { say("Could not read this file. Try a CSV or TXT file.", true); };
+    reader.readAsArrayBuffer(f);
+    e.target.value = "";
+  });
+
+  $("run").addEventListener("click", run);
+  $("copy").addEventListener("click", copyFixed);
+  $("dlCsv").addEventListener("click", function () { save("csv", true, "text/csv"); });
+  $("dlTxt").addEventListener("click", function () { save("txt", true, "text/plain"); });
+  $("sample").addEventListener("click", function () {
+    var clean = ["Café – señor, naïve, Zürich", "ગુજરાત – નમસ્તે", "Price: €5 “quoted”", "Rent:\u00A0₹500\u200B"];
+    INP.value = clean.map(garble).join("\n");
+    fileBase = "fixed-text";
+    say("Sample loaded. Click Fix text.");
+  });
+  $("clear").addEventListener("click", function () {
+    INP.value = ""; $("result").hidden = true; fixedText = ""; say(""); INP.focus();
+  });
+})();
+</script>
+</body>
+</html>
