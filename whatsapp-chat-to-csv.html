@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp Chat to CSV Converter - Free and Private | Mess2Neat</title>
+<meta name="description" content="Turn an exported WhatsApp chat into a CSV file with date, time, sender and message. Free, no signup, and your chat never leaves your phone.">
+<style>
+:root{--ink:#1c1c1c;--purple:#6d4ee0;--soft:#f1edff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 18px 56px}
+.top{border-bottom:3px solid #000;padding:6px 0 10px;font-weight:700}
+.top a{color:var(--purple);text-decoration:none}
+h1{font:700 clamp(1.9rem,8vw,2.7rem)/1.1 Georgia,"Times New Roman",serif;margin:28px 0 12px;color:var(--purple)}
+h2{font:700 1.3rem/1.25 Georgia,"Times New Roman",serif;margin:36px 0 6px}
+p{margin:0 0 12px}
+.lead{color:#444;margin-bottom:24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pick{display:block;border:3px solid #000;background:var(--soft);padding:24px 16px;text-align:center;font-size:1.1rem;font-weight:700;cursor:pointer}
+.sr:focus-visible+.pick{outline:3px solid var(--purple);outline-offset:3px}
+.hint{font-size:.9rem;color:#555;margin:8px 0 0}
+#panel{margin-top:28px;border-top:3px solid #000;padding-top:16px}
+.name{font-weight:700}
+.meta{color:#444;font-size:.95rem}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opts label{display:block}
+select{font:inherit;max-width:100%;padding:6px;border:2px solid #000;background:#fff;margin-top:4px}
+.scroll{overflow-x:auto;border:2px solid #000}
+table{border-collapse:collapse;font-size:.85rem;white-space:nowrap;width:100%}
+th,td{border-bottom:1px solid #000;padding:6px 10px;text-align:left}
+th{background:var(--soft)}
+.btn{display:inline-block;margin-top:14px;background:var(--purple);color:#fff;padding:10px 16px;font-weight:700;text-decoration:none;border:3px solid #000}
+.btn:focus-visible{outline:3px solid #000;outline-offset:3px}
+.err{color:#9c1c14;font-weight:700;margin-top:16px}
+ol{margin:0 0 12px;padding-left:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/">Mess2Neat</a> &middot; Free tools</div>
+
+  <h1>WhatsApp chat to CSV</h1>
+  <p class="lead">Turn an exported WhatsApp chat into a table with date, time, sender and message. Open it in Excel or Google Sheets. Your chat is not uploaded: it stays on your phone.</p>
+
+  <input id="file" class="sr" type="file" accept=".txt,text/plain">
+  <label for="file" class="pick">Choose exported chat (.txt)</label>
+  <p class="hint">Not sure how to export a chat? See the steps below or read the <a href="export-whatsapp-chat-to-excel.html">full guide</a>.</p>
+
+  <div id="panel" hidden>
+    <p id="summary" class="name"></p>
+    <p id="note" class="meta"></p>
+    <div class="opts">
+      <label><input type="checkbox" id="skip" checked> Skip system messages (like the encryption notice)</label>
+      <label>Date order<br>
+        <select id="order">
+          <option value="auto">Detect automatically</option>
+          <option value="dmy">Day first (31/12/2026)</option>
+          <option value="mdy">Month first (12/31/2026)</option>
+        </select>
+      </label>
+    </div>
+    <div class="scroll"><table id="prev"></table></div>
+    <a id="dl" class="btn" href="#">Download CSV</a>
+  </div>
+  <p id="err" class="err" hidden></p>
+
+  <h2>How to export a WhatsApp chat</h2>
+  <ol>
+    <li>Open the chat in WhatsApp.</li>
+    <li>Tap the name at the top, or the three dots, then More, then Export chat.</li>
+    <li>Choose Without media.</li>
+    <li>Save the file to your phone or Drive, then choose it here.</li>
+  </ol>
+  <p>If you get a .zip file, open it in your Files app first and use the .txt file inside.</p>
+
+  <h2>Is my chat uploaded?</h2>
+  <p>No. This page works inside your browser. Your chat is not sent to any server.</p>
+
+  <h2>What does the CSV contain?</h2>
+  <p>Four columns: Date, Time, Sender and Message. Dates are written as year-month-day and times use the 24-hour clock. Messages that run over several lines stay together in one cell.</p>
+
+  <h2>How do I open the CSV?</h2>
+  <p>In Excel, open the file. In Google Sheets, choose File, then Import, then Upload.</p>
+
+  <h2>Why are some messages missing a sender?</h2>
+  <p>Notices from WhatsApp itself, such as "Messages are end-to-end encrypted", have no sender. They are skipped unless you turn off the skip option.</p>
+</div>
+
+<script>
+(function(){
+  var input=document.getElementById('file');
+  var panel=document.getElementById('panel');
+  var summary=document.getElementById('summary');
+  var note=document.getElementById('note');
+  var skip=document.getElementById('skip');
+  var orderSel=document.getElementById('order');
+  var prev=document.getElementById('prev');
+  var dl=document.getElementById('dl');
+  var err=document.getElementById('err');
+  var msgs=[],fileName='whatsapp-chat',dlUrl=null;
+
+  var HEAD=/^\[?(\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}),?\s+(\d{1,2}[:.]\d{2}(?::\d{2})?(?:\s?[AaPp]\.?[Mm]\.?)?)\]?\s*(?:-\s*)?([\s\S]*)$/;
+
+  function pad(n){n=String(n);return n.length<2?'0'+n:n;}
+
+  function split(rest){
+    var i=rest.indexOf(': ');
+    if(i>0&&i<=60){
+      var s=rest.slice(0,i);
+      if(s.indexOf('"')<0&&s.indexOf('\n')<0)return{sender:s,text:rest.slice(i+2)};
+    }
+    return{sender:'',text:rest};
+  }
+
+  function parse(text){
+    text=text.replace(/^\uFEFF/,'').replace(/[\u200e\u200f\u202a-\u202e]/g,'').replace(/[\u202f\u00a0]/g,' ');
+    var lines=text.split(/\r?\n/),out=[],cur=null;
+    for(var i=0;i<lines.length;i++){
+      var m=HEAD.exec(lines[i]);
+      if(m){cur={d:m[1],t:m[2],rest:m[3]};out.push(cur);}
+      else if(cur){cur.rest+='\n'+lines[i];}
+    }
+    return out.map(function(o){
+      var s=split(o.rest);
+      return{d:o.d,t:o.t,sender:s.sender,text:s.text};
+    });
+  }
+
+  function detectOrder(list){
+    var dm=0,md=0;
+    for(var i=0;i<list.length;i++){
+      var s=list[i].d.split(/[\/.\-]/);
+      if(s[0].length===4)continue;
+      if(+s[0]>12)dm++;
+      if(+s[1]>12)md++;
+    }
+    if(dm>md)return{order:'dmy',sure:true};
+    if(md>dm)return{order:'mdy',sure:true};
+    return{order:'dmy',sure:false};
+  }
+
+  function toDate(d,order){
+    var s=d.split(/[\/.\-]/),y,mo,da;
+    if(s[0].length===4){y=s[0];mo=s[1];da=s[2];}
+    else{
+      y=s[2];
+      if(order==='mdy'){mo=s[0];da=s[1];}else{da=s[0];mo=s[1];}
+    }
+    if(y.length===2)y='20'+y;
+    return y+'-'+pad(mo)+'-'+pad(da);
+  }
+
+  function toTime(t){
+    var ap=/[ap]/i.exec(t),n=t.match(/\d+/g),h=+n[0];
+    if(ap){
+      var pm=ap[0].toLowerCase()==='p';
+      if(pm&&h<12)h+=12;
+      if(!pm&&h===12)h=0;
+    }
+    return pad(h)+':'+n[1]+':'+(n[2]||'00');
+  }
+
+  function q(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+
+  function cell(tag,text){var c=document.createElement(tag);c.textContent=text;return c;}
+
+  function render(){
+    var det=detectOrder(msgs);
+    var order=orderSel.value==='auto'?det.order:orderSel.value;
+    var skipped=0,rows=[],people={};
+    msgs.forEach(function(m){
+      if(skip.checked&&!m.sender){skipped++;return;}
+      if(m.sender)people[m.sender]=1;
+      rows.push([toDate(m.d,order),toTime(m.t),m.sender,m.text]);
+    });
+    var names=Object.keys(people).length;
+    summary.textContent=rows.length+' messages from '+names+(names===1?' person':' people')+
+      (rows.length?', '+rows[0][0]+' to '+rows[rows.length-1][0]:'');
+    var notes=[];
+    if(skipped)notes.push('Skipped '+skipped+' system messages.');
+    if(orderSel.value==='auto'&&!det.sure)notes.push('The day and month order could not be detected, so day first was used. Change the date order below if it looks wrong.');
+    note.textContent=notes.join(' ');
+
+    prev.textContent='';
+    var thead=document.createElement('tr');
+    ['Date','Time','Sender','Message'].forEach(function(h){thead.appendChild(cell('th',h));});
+    prev.appendChild(thead);
+    rows.slice(0,5).forEach(function(r){
+      var tr=document.createElement('tr');
+      r.forEach(function(v,i){
+        var t=v.replace(/\s+/g,' ');
+        tr.appendChild(cell('td',i===3&&t.length>60?t.slice(0,60)+'...':t));
+      });
+      prev.appendChild(tr);
+    });
+
+    var csv='\uFEFF'+[['Date','Time','Sender','Message']].concat(rows).map(function(r){return r.map(q).join(',');}).join('\r\n');
+    if(dlUrl)URL.revokeObjectURL(dlUrl);
+    dlUrl=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    dl.href=dlUrl;
+    dl.download=fileName+'.csv';
+    dl.textContent='Download CSV ('+rows.length+' rows)';
+  }
+
+  input.addEventListener('change',function(){
+    var f=input.files[0];
+    input.value='';
+    if(!f)return;
+    err.hidden=true;panel.hidden=true;
+    fileName=f.name.replace(/\.[^.]+$/,'')||'whatsapp-chat';
+    f.text().then(function(text){
+      msgs=parse(text);
+      if(!msgs.length){
+        err.textContent='No WhatsApp messages found. Make sure you chose the exported chat file that ends with .txt.';
+        err.hidden=false;
+        return;
+      }
+      panel.hidden=false;
+      render();
+    }).catch(function(){
+      err.textContent='This file could not be read. Please try again.';
+      err.hidden=false;
+    });
+  });
+  skip.addEventListener('change',render);
+  orderSel.addEventListener('change',render);
+})();
+</script>
+</body>
+</html>
